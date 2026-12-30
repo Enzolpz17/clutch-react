@@ -1,7 +1,31 @@
 
 import './App.css'
+import ProductCard from './components/ProductCard'
 
 function App() {
+  const products = [
+  {
+    id: 1,
+    name: 'Mouse Gamer Pro',
+    category: 'Mouses',
+    description: 'Precisión y velocidad para tus partidas.',
+    price: 45000
+  },
+  {
+    id: 2,
+    name: 'Keyboard Mechanical',
+    category: 'Teclados',
+    description: 'Switches mecánicos y respuesta rápida.',
+    price: 85000
+  },
+  {
+    id: 3,
+    name: 'Headset Gaming',
+    category: 'Auriculares',
+    description: 'Sonido envolvente y comodidad.',
+    price: 65000
+  }
+]
   return (
     <main>
       <header className="header">
@@ -43,8 +67,20 @@ function App() {
       </section>
 
       <section id="productos">
-        <h2>PRODUCTOS DESTACADOS</h2>
-      </section>
+  <h2>PRODUCTOS DESTACADOS</h2>
+
+  <div className="products-grid">
+    {products.map((product) => (
+      <ProductCard
+        key={product.id}
+        name={product.name}
+        category={product.category}
+        description={product.description}
+        price={product.price}
+      />
+    ))}
+  </div>
+</section>
 
       <section id="galeria">
         <h2>GALERÍA</h2>

@@ -73,15 +73,24 @@ main {
 
 /* HERO */
 
+
 .hero {
   min-height: 620px;
   padding: 100px 10%;
   display: flex;
   align-items: center;
+
   background:
-    linear-gradient(90deg, rgba(8,11,9,.98), rgba(8,11,9,.65)),
-    radial-gradient(ellipse at 80% 50%, #263526, #080b09 65%);
+    linear-gradient(
+      90deg,
+      rgba(8, 11, 9, 0.98) 0%,
+      rgba(8, 11, 9, 0.88) 38%,
+      rgba(8, 11, 9, 0.20) 100%
+    ),
+    url('https://images.unsplash.com/photo-1636487658581-a7d60d465e35?auto=format&fit=crop&w=1800&q=85')
+    center right / cover no-repeat;
 }
+
 
 .hero-content {
   max-width: 750px;
@@ -161,5 +170,93 @@ main {
 
   .hero h1 {
     font-size: 76px;
+  }
+}
+
+/* =================================
+   PRODUCTOS - TARJETAS
+   ================================= */
+
+#productos {
+  padding: 80px 7%;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.product-card {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: transform .3s, border-color .3s;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--lime);
+}
+
+.product-card-image {
+  height: 220px;
+  display: flex;
+  align-items: flex-start;
+  padding: 15px;
+  background: var(--surface-2);
+}
+
+.product-card-image span {
+  padding: 7px 12px;
+  background: var(--lime);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.product-card-info {
+  padding: 22px;
+}
+
+.product-card-info h3 {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 25px;
+}
+
+.product-card-info p {
+  margin: 12px 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.product-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-card-bottom strong {
+  color: var(--lime);
+  font-size: 20px;
+}
+
+.product-card-bottom a {
+  padding: 10px 14px;
+  background: var(--lime);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: 1fr;
   }
 }
