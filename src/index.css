@@ -1,0 +1,46 @@
+
+/* =================================
+   CLUTCH - ESTILOS GLOBALES
+   ================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080b09;
+  --surface: #101512;
+  --surface-2: #171e19;
+  --line: #2b352e;
+  --text: #f4f7f3;
+  --muted: #a0aaa2;
+  --lime: #b7ff2a;
+  --lime-2: #d0ff76;
+
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Barlow Condensed', sans-serif;
+
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
