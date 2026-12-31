@@ -1,0 +1,104 @@
+/* =========================================
+   CLUTCH - CONTACTO
+   ========================================= */
+
+.contact-page {
+  min-height: 100vh;
+  padding: 80px 7%;
+  background: var(--bg);
+}
+
+.contact-section {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 48px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.contact-section h2 {
+  margin: 18px 0 12px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: .98;
+}
+
+.contact-description {
+  margin-bottom: 30px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-form label {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  outline: none;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: var(--lime);
+}
+
+.contact-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.contact-form button {
+  margin-top: 12px;
+  padding: 16px 20px;
+  background: var(--lime);
+  border: 1px solid var(--lime);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.contact-form button:hover {
+  background: var(--lime-2);
+  transform: translateY(-2px);
+}
+
+.contact-error,
+.contact-success {
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.contact-error {
+  border: 1px solid #a94442;
+  color: #ff9b98;
+}
+
+.contact-success {
+  border: 1px solid var(--lime);
+  color: var(--lime-2);
+}
+
+@media (max-width: 600px) {
+  .contact-page { padding: 50px 5%; }
+}

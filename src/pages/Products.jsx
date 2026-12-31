@@ -6,6 +6,10 @@ import peripheralProducts from '../services/peripheralProducts'
 import pcProducts from '../services/pcProducts'
 
 function Products() {
+  const [hasSavedProducts] = useState(() => {
+    return Boolean(localStorage.getItem('clutch-products'))
+  })
+
   const [products, setProducts] = useState(() => {
     try {
       const savedProducts = localStorage.getItem('clutch-products')
@@ -33,7 +37,7 @@ function Products() {
 
   const [formData, setFormData] = useState(emptyForm)
 
-  // Guardar productos automáticamente cuando cambian
+  // Guardar productos automáticamente
   useEffect(() => {
     localStorage.setItem(
       'clutch-products',
@@ -41,12 +45,10 @@ function Products() {
     )
   }, [products])
 
-  // Cargar productos iniciales desde la API
+  // Cargar productos desde la API si todavía no hay datos guardados
   useEffect(() => {
     async function loadProducts() {
-      const savedProducts = localStorage.getItem('clutch-products')
-
-      if (savedProducts) {
+      if (hasSavedProducts) {
         setLoading(false)
         return
       }
@@ -67,7 +69,7 @@ function Products() {
     }
 
     loadProducts()
-  }, [])
+  }, [hasSavedProducts])
 
   const visibleProducts = products.filter(
     product => product.type === activeCategory
@@ -256,6 +258,7 @@ function Products() {
           {visibleProducts.map(product => (
             <div className="managed-product" key={product.id}>
               <ProductCard
+                product={product}
                 name={product.title}
                 category={product.category}
                 description={product.description}

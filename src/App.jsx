@@ -1,7 +1,13 @@
 
-import './App.css'
+import './styles/home.css'
+import './styles/header.css'
+import './styles/mega-menu.css'
+import './styles/cart.css'
+import './styles/products.css'
+import './styles/contact.css'
 import { Routes, Route } from 'react-router-dom'
 
+import { CartProvider } from './context/CartContext'
 import Header from './components/Header'
 import Home from './pages/Home'
 import Products from './pages/Products'
@@ -9,7 +15,7 @@ import Contact from './pages/Contact'
 
 function App() {
   return (
-    <>
+    <CartProvider>
       <Header />
 
       <Routes>
@@ -17,7 +23,7 @@ function App() {
         <Route path="/productos" element={<Products />} />
         <Route path="/contacto" element={<Contact />} />
       </Routes>
-    </>
+    </CartProvider>
   )
 }
 
