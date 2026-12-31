@@ -624,3 +624,54 @@
     transition: none;
   }
 }
+
+/* =========================================
+   CLUTCH - COLOR DE BOTONES DEL HERO
+   ========================================= */
+
+.hero-button,
+.hero-button:visited {
+  color: var(--lime) !important;
+  text-decoration-color: var(--lime) !important;
+}
+
+.hero-button:hover,
+.hero-button:focus {
+  color: var(--lime-2) !important;
+  text-decoration-color: var(--lime-2) !important;
+}
+
+.hero-button span {
+  color: var(--lime);
+}
+
+/* =========================================
+   CLUTCH - BOTÓN DESCUBRIR MÁS
+   ========================================= */
+
+.hero-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  padding: 13px 22px;
+
+  color: var(--lime) !important;
+  background: rgba(183, 255, 42, 0.06);
+  border: 1px solid var(--lime);
+
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+
+  text-decoration: none;
+  transition: all .25s ease;
+}
+
+.hero-secondary-button:hover {
+  color: var(--bg) !important;
+  background: var(--lime);
+  box-shadow: 0 0 18px rgba(183, 255, 42, 0.25);
+  transform: translateY(-2px);
+}
