@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import pcProducts from '../services/pcProducts'
 import peripheralProducts from '../services/peripheralProducts'
+import notebookProducts from '../services/notebookProducts'
 import { getProducts } from '../services/productService'
 
 function ProductDetail() {
@@ -26,23 +27,22 @@ function ProductDetail() {
           localStorage.getItem('clutch-products') || '[]'
         )
 
-        let found = savedProducts.find(
-          item => String(item.id) === String(id)
-        )
+        const catalog = [
+          ...pcProducts,
+          ...notebookProducts,
+          ...peripheralProducts
+        ]
 
-        if (!found) {
-          const catalog = [...pcProducts, ...peripheralProducts]
+        const found =
+          savedProducts.find(item => String(item.id) === String(id)) ||
+          catalog.find(item => String(item.id) === String(id))
 
-          found = catalog.find(
-            item => String(item.id) === String(id)
-          )
-        }
+        let result = found
 
-        if (!found && /^\d+$/.test(id)) {
+        if (!result && /^\d+$/.test(id)) {
           try {
             const apiProducts = await getProducts()
-
-            found = apiProducts.find(
+            result = apiProducts.find(
               item => String(item.id) === String(id)
             )
           } catch (error) {
@@ -51,7 +51,7 @@ function ProductDetail() {
         }
 
         if (!cancelled) {
-          setProduct(found || null)
+          setProduct(result || null)
           setLoading(false)
         }
       } catch (error) {
@@ -75,7 +75,7 @@ function ProductDetail() {
     new Intl.NumberFormat('es-AR', {
       style: 'currency',
       currency: 'ARS',
-      maximumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(Number(price) || 0)
 
   if (loading) {

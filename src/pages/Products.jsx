@@ -5,6 +5,13 @@ import ProductCard from '../components/ProductCard'
 import { getProducts } from '../services/productService'
 import peripheralProducts from '../services/peripheralProducts'
 import pcProducts from '../services/pcProducts'
+import notebookProducts from '../services/notebookProducts'
+
+const initialProducts = [
+  ...pcProducts,
+  ...notebookProducts,
+  ...peripheralProducts
+]
 
 function Products() {
   const [searchParams] = useSearchParams()
@@ -12,23 +19,16 @@ function Products() {
   const validCategories = ['notebooks', 'pcs', 'perifericos']
   const requestedCategory = searchParams.get('categoria')
 
-  const [hasSavedProducts] = useState(() => {
-    return Boolean(localStorage.getItem('clutch-products'))
-  })
-
   const [products, setProducts] = useState(() => {
     try {
       const savedProducts = localStorage.getItem('clutch-products')
-
-      return savedProducts
-        ? JSON.parse(savedProducts)
-        : [...pcProducts, ...peripheralProducts]
+      return savedProducts ? JSON.parse(savedProducts) : initialProducts
     } catch {
-      return [...pcProducts, ...peripheralProducts]
+      return initialProducts
     }
   })
 
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   const [activeCategory, setActiveCategory] = useState(
@@ -56,30 +56,20 @@ function Products() {
     }
   }, [requestedCategory])
 
-  // Guardar productos automáticamente
   useEffect(() => {
-    localStorage.setItem(
-      'clutch-products',
-      JSON.stringify(products)
-    )
+    localStorage.setItem('clutch-products', JSON.stringify(products))
   }, [products])
 
-  // Cargar productos desde la API si todavía no hay datos guardados
+  // Consulta la API como respaldo si no hay productos iniciales.
   useEffect(() => {
     async function loadProducts() {
-      if (hasSavedProducts) {
-        setLoading(false)
-        return
-      }
+      if (initialProducts.length > 0) return
+
+      setLoading(true)
 
       try {
         const data = await getProducts()
-
-        setProducts([
-          ...data,
-          ...pcProducts,
-          ...peripheralProducts
-        ])
+        setProducts(data)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -88,11 +78,11 @@ function Products() {
     }
 
     loadProducts()
-  }, [hasSavedProducts])
+  }, [])
 
   const visibleProducts = products.filter(
-  product => product.type === activeCategory
-)
+    product => product.type === activeCategory
+  )
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -114,7 +104,7 @@ function Products() {
 
     if (editingId !== null) {
       setProducts(products.map(product =>
-        product.id === editingId
+        String(product.id) === String(editingId)
           ? { ...product, ...productData }
           : product
       ))
@@ -151,10 +141,10 @@ function Products() {
 
   function handleDelete(id) {
     setProducts(products.filter(
-      product => product.id !== id
+      product => String(product.id) !== String(id)
     ))
 
-    if (editingId === id) {
+    if (String(editingId) === String(id)) {
       cancelEdit()
     }
   }
@@ -261,13 +251,8 @@ function Products() {
           </form>
         </div>
 
-        {activeCategory === 'notebooks' && loading && (
-          <p>Cargando notebooks...</p>
-        )}
-
-        {activeCategory === 'notebooks' && error && (
-          <p>Error al cargar notebooks: {error}</p>
-        )}
+        {loading && <p>Cargando productos...</p>}
+        {error && <p>Error al cargar productos: {error}</p>}
 
         <div className="products-grid">
           {visibleProducts.map(product => (
