@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import pcProducts from '../services/pcProducts'
+import peripheralProducts from '../services/peripheralProducts'
+import { getProducts } from '../services/productService'
 
 function ProductDetail() {
   const { id } = useParams()
@@ -9,21 +12,62 @@ function ProductDetail() {
 
   const [product, setProduct] = useState(null)
   const [quantity, setQuantity] = useState(1)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    try {
-      const savedProducts = JSON.parse(
-        localStorage.getItem('clutch-products') || '[]'
-      )
+    let cancelled = false
 
-      const found = savedProducts.find(
-        item => String(item.id) === String(id)
-      )
-
-      setProduct(found || null)
-    } catch (error) {
-      console.error(error)
+    async function findProduct() {
+      setLoading(true)
       setProduct(null)
+
+      try {
+        const savedProducts = JSON.parse(
+          localStorage.getItem('clutch-products') || '[]'
+        )
+
+        let found = savedProducts.find(
+          item => String(item.id) === String(id)
+        )
+
+        if (!found) {
+          const catalog = [...pcProducts, ...peripheralProducts]
+
+          found = catalog.find(
+            item => String(item.id) === String(id)
+          )
+        }
+
+        if (!found && /^\d+$/.test(id)) {
+          try {
+            const apiProducts = await getProducts()
+
+            found = apiProducts.find(
+              item => String(item.id) === String(id)
+            )
+          } catch (error) {
+            console.error('Error buscando producto en API:', error)
+          }
+        }
+
+        if (!cancelled) {
+          setProduct(found || null)
+          setLoading(false)
+        }
+      } catch (error) {
+        console.error('Error buscando producto:', error)
+
+        if (!cancelled) {
+          setProduct(null)
+          setLoading(false)
+        }
+      }
+    }
+
+    findProduct()
+
+    return () => {
+      cancelled = true
     }
   }, [id])
 
@@ -33,6 +77,14 @@ function ProductDetail() {
       currency: 'ARS',
       maximumFractionDigits: 0,
     }).format(Number(price) || 0)
+
+  if (loading) {
+    return (
+      <main className="product-detail-page">
+        <p>CARGANDO PRODUCTO...</p>
+      </main>
+    )
+  }
 
   if (!product) {
     return (
@@ -84,7 +136,9 @@ function ProductDetail() {
               <button onClick={() => setQuantity(q => Math.max(1, q - 1))}>
                 −
               </button>
+
               <strong>{quantity}</strong>
+
               <button onClick={() => setQuantity(q => q + 1)}>
                 +
               </button>
