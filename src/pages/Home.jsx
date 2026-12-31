@@ -1,5 +1,9 @@
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getProducts } from '../services/productService'
+import { peripheralProducts } from '../services/peripheralProducts'
+import { pcProducts } from '../services/pcProducts'
 
 const categories = [
   {
@@ -8,6 +12,7 @@ const categories = [
     description: 'Potencia y rendimiento para cualquier desafío.',
     image:
       'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85',
+    type: 'notebooks',
   },
   {
     number: '02',
@@ -15,6 +20,7 @@ const categories = [
     description: 'Equipos preparados para llevar tu juego más lejos.',
     image:
       'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',
+    type: 'pcs',
   },
   {
     number: '03',
@@ -22,34 +28,52 @@ const categories = [
     description: 'Cada detalle cuenta. Elegí tu equipamiento.',
     image:
       'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=85',
+    type: 'perifericos',
   },
 ]
 
-const featuredProducts = [
-  {
-    name: 'GAMING SETUP',
-    category: 'PERIFÉRICOS',
-    description: 'Todo lo que necesitás para completar tu espacio.',
-    image:
-      'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=85',
-  },
-  {
-    name: 'NEXT LEVEL',
-    category: 'PC GAMER',
-    description: 'Potencia, rendimiento y una experiencia superior.',
-    image:
-      'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',
-  },
-  {
-    name: 'YOUR GEAR',
-    category: 'GAMING GEAR',
-    description: 'Equipamiento pensado para acompañarte.',
-    image:
-      'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=900&q=85',
-  },
-]
+function getRandomProducts(products) {
+  const shuffled = [...products].sort(() => Math.random() - 0.5)
+  return shuffled.slice(0, 4)
+}
 
 function Home() {
+  const [featuredProducts, setFeaturedProducts] = useState([])
+
+  useEffect(() => {
+    async function loadFeaturedProducts() {
+      try {
+        const savedProducts = localStorage.getItem('clutch-products')
+
+        let stock = []
+
+        if (savedProducts) {
+          stock = JSON.parse(savedProducts)
+        } else {
+          const apiProducts = await getProducts()
+          stock = [...apiProducts, ...pcProducts, ...peripheralProducts]
+        }
+
+        setFeaturedProducts(getRandomProducts(stock))
+      } catch (error) {
+        console.error('Error al cargar productos destacados:', error)
+
+        const fallbackStock = [...pcProducts, ...peripheralProducts]
+        setFeaturedProducts(getRandomProducts(fallbackStock))
+      }
+    }
+
+    loadFeaturedProducts()
+  }, [])
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      maximumFractionDigits: 0,
+    }).format(Number(price) || 0)
+  }
+
   return (
     <main className="home-page">
       <div className="promo-bar">
@@ -77,9 +101,6 @@ function Home() {
           </p>
 
           <div className="hero-actions">
-            <Link to="/productos" className="hero-button">
-              EXPLORAR PRODUCTOS <span>↗</span>
-            </Link>
             <a href="#categorias" className="hero-secondary-button">
               DESCUBRIR MÁS
             </a>
@@ -104,16 +125,12 @@ function Home() {
             <p className="section-eyebrow">ENCONTRÁ TU EQUIPAMIENTO</p>
             <h2>EXPLORÁ POR <span>CATEGORÍA.</span></h2>
           </div>
-
-          <Link to="/productos" className="text-link">
-            VER TODO EL CATÁLOGO ↗
-          </Link>
         </div>
 
         <div className="category-showcase">
           {categories.map((category) => (
             <Link
-              to="/productos"
+              to={`/productos?categoria=${category.type}`}
               className="category-tile"
               key={category.number}
             >
@@ -139,7 +156,7 @@ function Home() {
         <div className="home-section-heading">
           <div>
             <p className="section-eyebrow">SELECCIÓN CLUTCH</p>
-            <h2>SUBÍ DE <span>NIVEL.</span></h2>
+            <h2>PRODUCTOS <span>DESTACADOS.</span></h2>
           </div>
 
           <Link to="/productos" className="text-link">
@@ -150,24 +167,40 @@ function Home() {
         <div className="featured-grid">
           {featuredProducts.map((product, index) => (
             <Link
-              to="/productos"
+              to={`/producto/${product.id}`}
               className="featured-card"
-              key={product.name}
+              key={product.id ?? `${product.title}-${index}`}
             >
               <div className="featured-image">
-                <img src={product.image} alt={product.name} />
-                <span className="featured-index">0{index + 1}</span>
+                <img
+                  src={product.thumbnail || product.image}
+                  alt={product.title || product.name}
+                />
+
+                <span className="featured-index">
+                  0{index + 1}
+                </span>
+
                 <span className="featured-arrow">↗</span>
               </div>
 
               <div className="featured-info">
-                <span>{product.category}</span>
-                <h3>{product.name}</h3>
+                <span>{product.category || 'CLUTCH GAMING'}</span>
+                <h3>{product.title || product.name}</h3>
                 <p>{product.description}</p>
+                <strong className="featured-price">
+                  {formatPrice(product.price)}
+                </strong>
               </div>
             </Link>
           ))}
         </div>
+
+        {featuredProducts.length === 0 && (
+          <p className="featured-loading">
+            CARGANDO PRODUCTOS DESTACADOS...
+          </p>
+        )}
       </section>
 
       <section className="clutch-manifesto">

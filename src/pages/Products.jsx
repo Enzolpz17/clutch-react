@@ -1,11 +1,17 @@
 
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { getProducts } from '../services/productService'
 import peripheralProducts from '../services/peripheralProducts'
 import pcProducts from '../services/pcProducts'
 
 function Products() {
+  const [searchParams] = useSearchParams()
+
+  const validCategories = ['notebooks', 'pcs', 'perifericos']
+  const requestedCategory = searchParams.get('categoria')
+
   const [hasSavedProducts] = useState(() => {
     return Boolean(localStorage.getItem('clutch-products'))
   })
@@ -24,7 +30,13 @@ function Products() {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeCategory, setActiveCategory] = useState('notebooks')
+
+  const [activeCategory, setActiveCategory] = useState(
+    validCategories.includes(requestedCategory)
+      ? requestedCategory
+      : 'notebooks'
+  )
+
   const [editingId, setEditingId] = useState(null)
 
   const emptyForm = {
@@ -36,6 +48,13 @@ function Products() {
   }
 
   const [formData, setFormData] = useState(emptyForm)
+
+  useEffect(() => {
+    if (validCategories.includes(requestedCategory)) {
+      setActiveCategory(requestedCategory)
+      cancelEdit()
+    }
+  }, [requestedCategory])
 
   // Guardar productos automáticamente
   useEffect(() => {
@@ -72,8 +91,8 @@ function Products() {
   }, [hasSavedProducts])
 
   const visibleProducts = products.filter(
-    product => product.type === activeCategory
-  )
+  product => product.type === activeCategory
+)
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -145,6 +164,11 @@ function Products() {
     setFormData(emptyForm)
   }
 
+  function changeCategory(category) {
+    setActiveCategory(category)
+    cancelEdit()
+  }
+
   return (
     <main className="products-page">
       <section id="productos">
@@ -153,30 +177,21 @@ function Products() {
         <div className="category-filters">
           <button
             className={activeCategory === 'notebooks' ? 'active' : ''}
-            onClick={() => {
-              setActiveCategory('notebooks')
-              cancelEdit()
-            }}
+            onClick={() => changeCategory('notebooks')}
           >
             Notebooks
           </button>
 
           <button
             className={activeCategory === 'pcs' ? 'active' : ''}
-            onClick={() => {
-              setActiveCategory('pcs')
-              cancelEdit()
-            }}
+            onClick={() => changeCategory('pcs')}
           >
             PCs armadas
           </button>
 
           <button
             className={activeCategory === 'perifericos' ? 'active' : ''}
-            onClick={() => {
-              setActiveCategory('perifericos')
-              cancelEdit()
-            }}
+            onClick={() => changeCategory('perifericos')}
           >
             Periféricos
           </button>
