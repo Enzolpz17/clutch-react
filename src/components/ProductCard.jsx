@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 
 function ProductCard({ name, category, description, price, image, product }) {
@@ -16,20 +17,37 @@ function ProductCard({ name, category, description, price, image, product }) {
     }, 1600)
   }
 
+  const specifications = description
+    ? description
+        .split(/\s*[-–—]\s*/)
+        .map(item => item.trim().replace(/^[•\-–—]\s*/, ''))
+        .filter(Boolean)
+    : []
+
   return (
     <article className="product-card">
-      <div className="product-card-image">
-        {image ? (
-          <img src={image} alt={name} />
-        ) : (
-          <div className="product-image-placeholder">CLUTCH</div>
-        )}
+      <Link
+        to={`/producto/${product.id}`}
+        className="product-card-link"
+      >
+        <div className="product-card-image">
+          {image ? (
+            <img src={image} alt={name} />
+          ) : (
+            <div className="product-image-placeholder">CLUTCH</div>
+          )}
 
-        <span>{category}</span>
-      </div>
+          <span>{category}</span>
+        </div>
+      </Link>
 
       <div className="product-card-info">
-        <h3>{name}</h3>
+        <Link
+          to={`/producto/${product.id}`}
+          className="product-card-title-link"
+        >
+          <h3>{name}</h3>
+        </Link>
 
         <div className="product-card-bottom">
           <strong>US$ {Number(price || 0).toLocaleString('es-AR')}</strong>
@@ -42,6 +60,13 @@ function ProductCard({ name, category, description, price, image, product }) {
           </button>
         </div>
 
+        <Link
+          to={`/producto/${product.id}`}
+          className="view-product-button"
+        >
+          VER PRODUCTO ↗
+        </Link>
+
         <button
           className={`add-cart-button ${added ? 'added' : ''}`}
           onClick={handleAddToCart}
@@ -52,7 +77,13 @@ function ProductCard({ name, category, description, price, image, product }) {
         {showInfo && (
           <div className="product-details">
             <h4>INFORMACIÓN DEL PRODUCTO</h4>
-            <p>{description}</p>
+
+            <div className="product-specifications">
+              {specifications.map((item, index) => (
+                <p key={index}>• {item}</p>
+              ))}
+            </div>
+
             <p><strong>Categoría:</strong> {category}</p>
             <p><strong>Precio:</strong> US$ {price}</p>
           </div>
